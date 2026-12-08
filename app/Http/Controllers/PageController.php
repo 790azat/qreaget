@@ -12,7 +12,7 @@ class PageController extends Controller
     {
         return view('site.home', [
             'departments' => $this->departments(),
-            'articles' => $this->safe(fn () => Article::published()->take(3)->get()),
+            'articles' => articles_enabled() ? $this->safe(fn () => Article::published()->take(3)->get()) : collect(),
             'faqs' => $this->safe(fn () => Faq::active()->get()),
         ]);
     }
@@ -34,11 +34,15 @@ class PageController extends Controller
 
     public function articles()
     {
+        abort_unless(articles_enabled(), 404);
+
         return view('site.articles', ['articles' => Article::published()->paginate(9)]);
     }
 
     public function article(string $slug)
     {
+        abort_unless(articles_enabled(), 404);
+
         $article = Article::where('slug', $slug)->where('is_published', true)->firstOrFail();
 
         return view('site.article', [

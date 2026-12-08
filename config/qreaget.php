@@ -17,6 +17,7 @@ return [
         'facebook' => 'https://www.facebook.com/share/1dnnSegKQX/',
         'map_query' => 'Arshakunyats 5, Yerevan',
         'chat_enabled' => '1',
+        'articles_enabled' => '0',
         'registration_enabled' => '1',
         'telegram_bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'telegram_chat_id' => env('TELEGRAM_CHAT_ID'),

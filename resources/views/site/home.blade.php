@@ -88,7 +88,7 @@
   </div>
 </section>
 
-@if($articles->count())
+@if(articles_enabled() && $articles->count())
 <section class="articles">
   <div class="container">
     <div class="section-head reveal" style="display:flex;justify-content:space-between;align-items:end;max-width:none;gap:20px;flex-wrap:wrap">

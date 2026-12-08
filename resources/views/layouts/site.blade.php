@@ -41,8 +41,7 @@
     <nav class="nav">
       <a href="{{ route('home') }}#about">{{ __('site.nav.about') }}</a>
       <a href="{{ route('services') }}" class="{{ request()->routeIs('service*') ? 'active' : '' }}">{{ __('site.nav.services') }}</a>
-      <a href="{{ route('home') }}#process">{{ __('site.nav.process') }}</a>
-      <a href="{{ route('articles') }}" class="{{ request()->routeIs('article*') ? 'active' : '' }}">{{ __('site.nav.articles') }}</a>
+      @if(articles_enabled())<a href="{{ route('articles') }}" class="{{ request()->routeIs('article*') ? 'active' : '' }}">{{ __('site.nav.articles') }}</a>@endif
       <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">{{ __('site.nav.contact') }}</a>
       @auth
         @if(auth()->user()->isStaff())<a href="{{ route('admin.dashboard') }}">{{ __('site.nav.admin') }}</a>@endif
@@ -90,7 +89,7 @@
       <div>
         <h4>{{ __('site.footer.links') }}</h4>
         <a href="{{ route('home') }}#about">{{ __('site.nav.about') }}</a>
-        <a href="{{ route('articles') }}">{{ __('site.nav.articles') }}</a>
+        @if(articles_enabled())<a href="{{ route('articles') }}">{{ __('site.nav.articles') }}</a>@endif
         <a href="{{ route('contact') }}">{{ __('site.nav.contact') }}</a>
         @if(setting('registration_enabled') === '1')<a href="{{ route('register') }}">{{ __('site.nav.register') }}</a>@endif
         <a href="{{ route('login') }}">{{ __('site.nav.account') }}</a>

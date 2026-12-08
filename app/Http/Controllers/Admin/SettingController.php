@@ -20,7 +20,7 @@ class SettingController extends Controller
         'meta_description', 'analytics_code',
     ];
 
-    public const FLAGS = ['chat_enabled', 'registration_enabled', 'notify_requests'];
+    public const FLAGS = ['chat_enabled', 'registration_enabled', 'notify_requests', 'articles_enabled'];
 
     public function edit(Telegram $tg)
     {

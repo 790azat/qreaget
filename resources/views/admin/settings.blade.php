@@ -43,6 +43,7 @@
   <div class="tab">
     <label class="check"><input type="checkbox" name="chat_enabled" value="1" @checked($v('chat_enabled') === '1')> Онлайн-чат на сайте</label>
     <label class="check"><input type="checkbox" name="registration_enabled" value="1" @checked($v('registration_enabled') === '1')> Регистрация клиентов</label>
+    <label class="check"><input type="checkbox" name="articles_enabled" value="1" @checked($v('articles_enabled') === '1')> Раздел «Статьи» на сайте (главная, меню, страницы статей)</label>
     <div class="field"><label>SEO описание сайта</label><textarea name="meta_description" rows="2">{{ \App\Models\Setting::get('meta_description') }}</textarea></div>
     <div class="field"><label>Код аналитики (Google Analytics / Яндекс.Метрика) — вставляется в &lt;head&gt;</label><textarea name="analytics_code" rows="4">{{ \App\Models\Setting::get('analytics_code') }}</textarea></div>
   </div>

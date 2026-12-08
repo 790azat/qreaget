@@ -9,6 +9,14 @@ if (! function_exists('setting')) {
     }
 }
 
+if (! function_exists('articles_enabled')) {
+    /** Articles section on/off (Admin → Settings → «Функции и SEO»). Off by default. */
+    function articles_enabled(): bool
+    {
+        return setting('articles_enabled') === '1';
+    }
+}
+
 if (! function_exists('lsetting')) {
     /** Localised setting: tries key_{locale}, then key_hy. */
     function lsetting(string $key)
