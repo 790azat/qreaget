@@ -4,6 +4,7 @@
   const fab = $('chatFab'), box = $('chatBox'), body = $('chatBody'), form = $('chatForm'),
         input = $('chatInput'), intro = $('chatIntro'), nameEl = $('chatName'), contactEl = $('chatContact');
   const KEY = 'qreaget_chat_token';
+  const quick = $('chatQuick');
   let token = null, lastId = 0, timer = null, seen = new Set(), open = false, started = false;
   try { token = localStorage.getItem(KEY); } catch (e) {}
 
@@ -16,7 +17,9 @@
     const el = document.createElement('div');
     el.className = 'msg ' + m.sender;
     el.innerHTML = (m.sender !== 'visitor' && m.author ? '<span class="who">' + esc(m.author) + '</span>' : '') + esc(m.body) + '<small>' + (m.time || '') + '</small>';
-    body.appendChild(el); body.scrollTop = body.scrollHeight;
+    body.appendChild(el);
+    if (quick) body.appendChild(quick); // preset questions stay at the bottom of the conversation
+    body.scrollTop = body.scrollHeight;
     if (!open && m.sender !== 'visitor') fab.classList.add('has-new');
   }
   async function startSession(force) {
@@ -28,7 +31,7 @@
     token = j.token; started = true;
     try { localStorage.setItem(KEY, token); } catch (e) {}
     (j.messages || []).forEach(add);
-    if (j.messages && j.messages.length) intro.style.display = 'none';
+    if (j.messages && j.messages.length) { intro.style.display = 'none'; setQuick(false); }
     schedule();
   }
   async function poll() {
@@ -48,19 +51,41 @@
   });
   $('chatClose').addEventListener('click', () => { open = false; box.classList.remove('open'); schedule(); });
   input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const text = input.value.trim(); if (!text) return;
+  let busy = false;
+  async function sendText(text, faqId) {
+    if (busy) return false; busy = true;
     $('chatSend').disabled = true;
     try {
       if (!started || intro.style.display !== 'none') await startSession(true);
-      const res = await fetch(C.send, { method: 'POST', headers, credentials: 'same-origin', body: JSON.stringify({ token, body: text }) });
+      const res = await fetch(C.send, { method: 'POST', headers, credentials: 'same-origin', body: JSON.stringify({ token, body: text, faq_id: faqId || null }) });
       if (res.ok) {
         const j = await res.json(); add(j.message); (j.messages || []).forEach(add);
-        input.value = ''; intro.style.display = 'none';
+        intro.style.display = 'none';
+        return true;
       }
-    } finally { $('chatSend').disabled = false; input.focus(); }
+      return false;
+    } finally { busy = false; $('chatSend').disabled = false; }
+  }
+  function setQuick(expanded) {
+    if (!quick) return;
+    quick.classList.toggle('collapsed', !expanded);
+    $('chatQuickToggle').setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = input.value.trim(); if (!text) return;
+    if (await sendText(text)) { input.value = ''; setQuick(false); }
+    input.focus();
   });
+  if (quick) {
+    $('chatQuickToggle').addEventListener('click', () => {
+      setQuick(quick.classList.contains('collapsed'));
+      body.scrollTop = body.scrollHeight;
+    });
+    quick.querySelectorAll('.chat-chip').forEach(b => b.addEventListener('click', async () => {
+      if (await sendText(b.textContent.trim(), b.dataset.faq)) { b.classList.add('used'); setQuick(false); }
+    }));
+  }
   // resume background polling for returning visitors
   if (token) { startSession(); }
 })();

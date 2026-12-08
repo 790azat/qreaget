@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
+use App\Models\Faq;
 use App\Services\Telegram;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -49,6 +50,7 @@ class ChatController extends Controller
         $data = $request->validate([
             'token' => 'required|string|max:64',
             'body' => 'required|string|max:2000',
+            'faq_id' => 'nullable|integer',
         ]);
         $session = $this->find($data['token']);
         abort_unless($session, 404);
@@ -62,7 +64,18 @@ class ChatController extends Controller
         ]);
         $session->update(['last_message_at' => now(), 'unread_admin' => true, 'status' => 'open']);
 
-        $telegram->forwardChat($session, $msg);
+        // A preset question (chip from the FAQ): answer it right away from the FAQ,
+        // in the language the visitor saw the question in.
+        $faq = ! empty($data['faq_id']) ? Faq::active()->find($data['faq_id']) : null;
+        $telegram->forwardChat($session, $msg, $faq ? 'ℹ️ FAQ — answer sent automatically' : null);
+        if ($faq) {
+            $locale = collect(['hy', 'ru', 'en'])->first(fn ($l) => $faq->t('question', $l) === $msg->body) ?? app()->getLocale();
+            $session->messages()->create([
+                'sender' => 'admin',
+                'author' => setting('site_name'),
+                'body' => $faq->t('answer', $locale),
+            ]);
+        }
 
         if ($isFirst) {
             $session->messages()->create([

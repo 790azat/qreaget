@@ -63,13 +63,13 @@ class Telegram
     }
 
     /** Forward a visitor chat message to the admin Telegram chat. */
-    public function forwardChat(ChatSession $session, ChatMessage $msg): void
+    public function forwardChat(ChatSession $session, ChatMessage $msg, ?string $note = null): void
     {
         $head = "💬 <b>Chat #{$session->id}</b> · ".self::e($session->displayName());
         if ($session->contact) {
             $head .= ' · '.self::e($session->contact);
         }
-        $text = $head."\n\n".self::e($msg->body)."\n\n<i>↩️ Reply to this message to answer the visitor</i>";
+        $text = $head."\n\n".self::e($msg->body)."\n\n".($note ? '<i>'.self::e($note)."</i>\n" : '')."<i>↩️ Reply to this message to answer the visitor</i>";
         $id = $this->send($text);
         if ($id) {
             $msg->update(['telegram_message_id' => $id]);

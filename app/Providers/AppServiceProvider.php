@@ -50,5 +50,15 @@ class AppServiceProvider extends ServiceProvider
             }
             $view->with('footerDepartments', $deps);
         });
+
+        // Live chat: the FAQ questions as preset quick-question chips.
+        View::composer('partials.chat', function ($view) {
+            try {
+                $faqs = Faq::active()->get()->map(fn ($f) => ['id' => $f->id, 'q' => $f->t('question')])->filter(fn ($f) => filled($f['q']))->values();
+            } catch (\Throwable) {
+                $faqs = collect();
+            }
+            $view->with('chatFaqs', $faqs);
+        });
     }
 }

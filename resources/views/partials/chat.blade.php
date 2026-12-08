@@ -7,6 +7,16 @@
   </div>
   <div class="chat-body" id="chatBody">
     <div class="msg system">{{ __('site.chat.intro') }}</div>
+    @if($chatFaqs->count())
+    <div class="chat-quick" id="chatQuick">
+      <button type="button" class="chat-quick-toggle" id="chatQuickToggle" aria-expanded="true"><x-icon name="help" size="16"/>{{ __('site.faq.label') }}</button>
+      <div class="chat-quick-list">
+        @foreach($chatFaqs as $f)
+          <button type="button" class="chat-chip" data-faq="{{ $f['id'] }}">{{ $f['q'] }}</button>
+        @endforeach
+      </div>
+    </div>
+    @endif
   </div>
   <div class="chat-intro" id="chatIntro">
     <input id="chatName" placeholder="{{ __('site.chat.name') }}" maxlength="100" value="{{ auth()->user()?->name }}">
@@ -23,4 +33,4 @@ window.QCHAT = {
   csrf: @json(csrf_token())
 };
 </script>
-<script src="{{ asset('js/chat.js') }}?v=5" defer></script>
+<script src="{{ asset('js/chat.js') }}?v=6" defer></script>
