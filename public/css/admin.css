@@ -8,7 +8,7 @@ h1{font-size:1.5rem;margin:0}h2{font-size:1.15rem;margin:0 0 12px}h3{font-size:1
 .layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
 .side{background:var(--g900);color:#b7c6bc;padding:18px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
 .side .brand{display:flex;gap:10px;align-items:center;color:#fff;padding:4px 8px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:14px}
-.side .brand img{width:40px;height:40px;background:#fff;border-radius:50%;padding:2px}
+.side .brand img{width:40px;height:40px}
 .side .brand b{display:block;font-size:1.05rem}.side .brand small{color:#8fa597;font-size:.72rem}
 .side nav a{display:flex;gap:10px;align-items:center;color:#b7c6bc;padding:9px 12px;border-radius:9px;margin-bottom:2px;font-weight:500}
 .side nav a:hover{background:rgba(255,255,255,.06);color:#fff}
